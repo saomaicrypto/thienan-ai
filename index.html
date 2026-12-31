@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#1d2a44">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="THIEN AN AI">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://generativelanguage.googleapis.com https://api.groq.com https://openrouter.ai; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'">
+<title>THIEN AN AI</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <div class="brand"><img src="icons/icon-192.png" alt=""><div><b>THIÊN AN AI</b><small>Trợ lý AI · điện thoại</small></div></div>
+    <button id="newChat" class="primary wide">+ Cuộc trò chuyện mới</button>
+    <input id="convFilter" placeholder="Tìm cuộc trò chuyện…">
+    <ul id="convList"></ul>
+    <div class="sidefoot">
+      <button id="openFiles" class="ghost">📁 Tệp của tôi</button>
+      <button id="openSettings" class="ghost">⚙️ Cài đặt</button>
+      <button id="openHelp" class="ghost">❓ Hướng dẫn</button>
+    </div>
+  </aside>
+  <div id="scrim"></div>
+  <main>
+    <header id="top">
+      <button id="menuBtn" class="icon" aria-label="Menu">☰</button>
+      <div id="title">Cuộc trò chuyện mới</div>
+      <span id="modelBadge"></span>
+    </header>
+    <section id="chat"></section>
+    <footer id="composer">
+      <div id="chips"></div>
+      <div class="inputrow">
+        <button id="attachBtn" class="icon" aria-label="Đính kèm tệp">📎</button>
+        <textarea id="input" rows="1" placeholder="Hỏi THIÊN AN AI…"></textarea>
+        <button id="sendBtn" class="primary" aria-label="Gửi">➤</button>
+        <button id="stopBtn" class="danger" hidden aria-label="Dừng">■</button>
+      </div>
+      <input type="file" id="fileInput" multiple hidden>
+      <div class="hint">AI có thể sai. Hãy kiểm tra thông tin quan trọng.</div>
+    </footer>
+  </main>
+</div>
+
+<!-- Settings -->
+<div id="settings" class="sheet" hidden>
+  <div class="dialog">
+    <div class="dhead"><b>Cài đặt</b><button class="icon" data-close>✕</button></div>
+    <div class="tabs">
+      <button data-tab="keys" class="on">Khoá API</button>
+      <button data-tab="general">Chung</button>
+      <button data-tab="skills">Skills</button>
+      <button data-tab="memory">Trí nhớ</button>
+      <button data-tab="about">Giới thiệu</button>
+    </div>
+    <div class="tabbody" id="tab-keys">
+      <p class="note">Dán khoá API của <b>ít nhất một</b> dịch vụ (đều có gói miễn phí). Chưa có khoá? Xem <a href="#" data-help>Hướng dẫn</a>.
+      Khoá chỉ lưu trong trình duyệt của điện thoại này và chỉ được gửi tới đúng dịch vụ đó.</p>
+      <div id="keyCards"></div>
+    </div>
+    <div class="tabbody" id="tab-general" hidden>
+      <div class="field"><label>Tên bạn muốn AI gọi</label><input id="userName" placeholder="Ví dụ: anh Sáu"></div>
+      <div class="row"><label><input type="checkbox" id="webSearch"> Cho phép tìm Google (cần khoá Google Gemini)</label></div>
+      <div class="field"><label>Số bước tối đa cho một yêu cầu: <span id="maxStepsVal"></span></label><input type="range" id="maxSteps" min="5" max="60" step="5"></div>
+      <div class="field"><label>Độ sáng tạo: <span id="tempVal"></span></label><input type="range" id="temperature" min="0" max="1.2" step="0.1"></div>
+      <div class="row"><button id="exportData">⬇ Sao lưu dữ liệu (tệp .json)</button> <button id="importData">⬆ Khôi phục</button><input type="file" id="importFile" accept=".json" hidden></div>
+      <small class="block">Bản sao lưu có lịch sử trò chuyện, trí nhớ và cài đặt; <b>không</b> có khoá API.</small>
+      <div class="row"><button id="wipeData" class="danger">Xoá toàn bộ dữ liệu trên máy này</button></div>
+    </div>
+    <div class="tabbody" id="tab-skills" hidden>
+      <p class="note">Skills là các bộ hướng dẫn giúp AI làm tốt từng loại việc. AI chỉ đọc skill khi việc cần đến. Skills đi kèm ứng dụng, được cập nhật cùng ứng dụng.</p>
+      <div id="skillList"></div>
+    </div>
+    <div class="tabbody" id="tab-memory" hidden>
+      <p class="note">Những điều AI ghi nhớ về bạn. Các ý này được gửi kèm mỗi câu hỏi tới dịch vụ AI.</p>
+      <div class="inline"><input id="memNew" placeholder="Thêm một điều để AI nhớ…"><button id="memAdd">Thêm</button></div>
+      <ul id="memList"></ul>
+    </div>
+    <div class="tabbody" id="tab-about" hidden><div id="aboutBox"></div></div>
+  </div>
+</div>
+
+<!-- Files -->
+<div id="files" class="sheet" hidden>
+  <div class="dialog">
+    <div class="dhead"><b>Tệp của tôi</b><button class="icon" data-close>✕</button></div>
+    <div class="tabbody"><p class="note">Tệp AI tạo ra và tệp bạn đính kèm, lưu trong trình duyệt của điện thoại này.</p><ul id="fileList"></ul></div>
+  </div>
+</div>
+
+<!-- Help -->
+<div id="help" class="sheet" hidden>
+  <div class="dialog">
+    <div class="dhead"><b>Hướng dẫn</b><button class="icon" data-close>✕</button></div>
+    <div class="tabbody guide">
+      <h3>Cài lên màn hình chính</h3>
+      <p><b>iPhone / iPad (Safari):</b> bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên) → <b>Thêm vào MH chính</b> → <b>Thêm</b>.</p>
+      <p><b>Android (Chrome):</b> bấm <b>⋮</b> → <b>Cài đặt ứng dụng</b> (hoặc <b>Thêm vào màn hình chính</b>).</p>
+      <p>Sau đó mở THIÊN AN AI từ biểu tượng như một ứng dụng thường.</p>
+      <h3>Lấy khoá API miễn phí</h3>
+      <p class="warn">Khoá API giống mật khẩu: đừng gửi cho ai. Lỡ lộ thì vào trang của dịch vụ xoá khoá cũ, tạo khoá mới.</p>
+      <p><b>1. Google Gemini (khuyên dùng, có tìm Google):</b> mở <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>, đăng nhập Gmail, bấm <b>Create API key</b>, chép khoá (bắt đầu bằng <code>AIza…</code>), dán vào <b>Cài đặt → Khoá API → Google Gemini</b>, bấm <b>Lưu và kiểm tra</b>.</p>
+      <p><b>2. Groq (rất nhanh):</b> mở <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a>, đăng nhập, <b>Create API Key</b>, chép ngay (chỉ hiện một lần, bắt đầu bằng <code>gsk_…</code>).</p>
+      <p><b>3. OpenRouter:</b> mở <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>, đăng nhập, <b>Create Key</b>. Chỉ dùng mô hình miễn phí.</p>
+      <p>Mẹo: copy khoá trên máy tính rồi gửi sang điện thoại bằng Zalo "Cloud của tôi" hoặc email cho chính mình.</p>
+      <h3>Bản điện thoại làm được gì</h3>
+      <ul>
+        <li>Trò chuyện, giao việc nhiều bước, tìm Google (khoá Gemini), dùng skills, ghi nhớ.</li>
+        <li>Đọc tệp đính kèm: Word (.docx), Excel (.xlsx), PowerPoint (.pptx), .txt, .csv, .md.</li>
+        <li>Tạo tệp Word, Excel, PowerPoint, văn bản → mở, tải về hoặc chia sẻ (Zalo, Gmail…).</li>
+      </ul>
+      <p><b>Chỉ có trên máy tính:</b> đọc PDF, chạy mã Python, làm việc với thư mục và tệp trên máy, chạy lệnh, tạo PDF, tạo LMS, giải nén.</p>
+      <h3>Dữ liệu</h3>
+      <p>Câu hỏi và nội dung tệp bạn nhờ AI đọc được gửi tới dịch vụ AI bạn chọn. Lịch sử, tệp và khoá chỉ lưu trong trình duyệt của điện thoại này. Xoá dữ liệu trình duyệt (hoặc gỡ ứng dụng khỏi màn hình chính) là mất hết: hãy <b>Sao lưu</b> trong Cài đặt → Chung.</p>
+    </div>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+<script src="markdown.js"></script>
+<script src="core.js"></script>
+<script src="tools.js"></script>
+<script src="skills.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
