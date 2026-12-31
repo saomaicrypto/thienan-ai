@@ -1,0 +1,31 @@
+{
+ "name": "THIÊN AN AI",
+ "short_name": "THIÊN AN AI",
+ "description": "Trợ lý AI trực tuyến (Gemini, Groq, OpenRouter)",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "lang": "vi",
+ "background_color": "#f6f4ef",
+ "theme_color": "#1d2a44",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
